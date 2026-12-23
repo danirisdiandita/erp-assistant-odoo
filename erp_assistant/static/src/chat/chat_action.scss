@@ -1,0 +1,1243 @@
+.o_erp_assistant_chat {
+    // The web client lays every .o_action out as a column with a more specific selector.
+    flex-direction: row !important;
+    background-color: $o-view-background-color;
+    color: $o-main-text-color;
+
+    .o_erp_assistant_sidebar {
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 260px;
+        min-width: 0;
+        min-height: 0;
+        padding: 0.75rem 0.5rem;
+        background-color: $o-gray-100;
+        border-right: 1px solid $border-color;
+    }
+
+    .o_erp_assistant_brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.5rem 0.75rem 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .o_erp_assistant_logo {
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 0.45rem;
+    }
+
+    .o_erp_assistant_row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 0;
+        border-radius: 0.6rem;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background-color: $o-gray-200;
+        }
+
+        &:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+    }
+
+    .o_erp_assistant_new {
+        font-weight: 500;
+
+        .fa {
+            font-size: 1.1rem;
+        }
+    }
+
+    .o_erp_assistant_section {
+        padding: 1.25rem 0.75rem 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: $text-muted;
+    }
+
+    .o_erp_assistant_sessions {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .o_erp_assistant_sessions_more {
+        padding: 0.75rem 0;
+        text-align: center;
+        color: $o-gray-500;
+    }
+
+    .o_erp_assistant_session {
+        &.active {
+            background-color: $o-gray-300;
+        }
+
+        .o_erp_assistant_session_name {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            text-align: left;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .o_erp_assistant_session_button {
+            flex: 0 0 auto;
+            visibility: hidden;
+            padding: 0 0.25rem;
+            border: 0;
+            background: transparent;
+            color: $text-muted;
+
+            &:hover {
+                color: $primary;
+            }
+
+            &.o_erp_assistant_delete:hover {
+                color: $danger;
+            }
+        }
+
+        &:hover .o_erp_assistant_session_button,
+        &:focus-within .o_erp_assistant_session_button {
+            visibility: visible;
+        }
+
+        @media (hover: none), (max-width: 767.98px) {
+            .o_erp_assistant_session_button {
+                visibility: visible;
+            }
+        }
+
+        // The whole row opens the chat, not only its name.
+        position: relative;
+
+        .o_erp_assistant_session_name::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 0.6rem;
+        }
+
+        .o_erp_assistant_session_name:focus-visible {
+            outline: 0;
+
+            &::after {
+                box-shadow: 0 0 0 2px $primary;
+            }
+        }
+
+        .o_erp_assistant_session_button {
+            position: relative;
+            z-index: 1;
+        }
+    }
+
+    .o_erp_assistant_running {
+        flex: 0 0 auto;
+        width: 0.5rem;
+        height: 0.5rem;
+        margin-right: 0.35rem;
+        border-radius: 50%;
+        background-color: $success;
+        animation: o_erp_assistant_pulse 1.6s ease-in-out infinite;
+    }
+
+    .o_erp_assistant_topbar,
+    .o_erp_assistant_backdrop {
+        display: none;
+    }
+
+    .o_erp_assistant_icon_button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 2.25rem;
+        height: 2.25rem;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        font-size: 1.1rem;
+
+        &:hover:not(:disabled) {
+            background-color: $o-gray-200;
+        }
+
+        &:disabled {
+            opacity: 0.3;
+        }
+    }
+
+    .o_erp_assistant_user_menu {
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid $border-color;
+    }
+
+    .o_erp_assistant_avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background-color: $primary;
+        color: color-contrast($primary);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .o_erp_assistant_user_name {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .o_erp_assistant_main {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .o_erp_assistant_empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 auto;
+        gap: 1.5rem;
+        padding: 2rem 1.5rem 15vh;
+        overflow-y: auto;
+
+        > * {
+            width: 100%;
+            max-width: 760px;
+        }
+    }
+
+    .o_erp_assistant_heading {
+        margin: 0;
+        font-size: 1.85rem;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    .o_erp_assistant_composer {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.6rem;
+        border: 1px solid $border-color;
+        border-radius: 1.75rem;
+        background-color: $o-view-background-color;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+
+        &:focus-within {
+            border-color: $o-gray-400;
+        }
+
+        &.o_erp_assistant_locked {
+            background-color: $o-gray-100;
+            box-shadow: none;
+
+            textarea {
+                cursor: not-allowed;
+            }
+        }
+
+        .o_erp_assistant_composer_row {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.25rem;
+        }
+
+        textarea {
+            flex: 1 1 auto;
+            align-self: center;
+            max-height: 200px;
+            padding: 0.4rem 0;
+            border: 0;
+            outline: 0;
+            resize: none;
+            background: transparent;
+            color: inherit;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+    }
+
+    .o_erp_assistant_attach {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 2.25rem;
+        height: 2.25rem;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: $o-main-text-color;
+        font-size: 1.1rem;
+
+        &:hover:not(:disabled) {
+            background-color: $o-gray-200;
+        }
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+    }
+
+    .o_erp_assistant_files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .o_erp_assistant_sent_files {
+        align-self: flex-end;
+        justify-content: flex-end;
+        max-width: 75%;
+    }
+
+    .o_erp_assistant_sent_files + .o_erp_assistant_message_user {
+        margin-top: -0.75rem;
+    }
+
+    .o_erp_assistant_pending_file {
+        position: relative;
+
+        &:hover .o_erp_assistant_file_remove,
+        &:focus-within .o_erp_assistant_file_remove {
+            opacity: 1;
+        }
+    }
+
+    .o_erp_assistant_file_remove {
+        position: absolute;
+        top: -0.4rem;
+        right: -0.4rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.35rem;
+        height: 1.35rem;
+        padding: 0;
+        border: 2px solid $o-view-background-color;
+        border-radius: 50%;
+        background-color: $o-main-text-color;
+        color: $o-view-background-color;
+        font-size: 0.7rem;
+        opacity: 0.85;
+    }
+
+    .o_erp_assistant_file {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        height: 3.5rem;
+        border: 1px solid $border-color;
+        border-radius: 0.75rem;
+        background-color: $o-view-background-color;
+        color: inherit;
+        text-decoration: none;
+        overflow: hidden;
+
+        &[href]:hover {
+            border-color: $o-gray-400;
+        }
+
+        img {
+            width: 3.5rem;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .o_erp_assistant_file_pdf,
+    .o_erp_assistant_file_text {
+        max-width: 15rem;
+        padding: 0 0.85rem 0 0.5rem;
+    }
+
+    .o_erp_assistant_file_icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 2.25rem;
+        height: 2.25rem;
+        border-radius: 0.5rem;
+        background-color: $o-gray-600;
+        color: $o-view-background-color;
+        font-size: 1.1rem;
+    }
+
+    .o_erp_assistant_file_pdf .o_erp_assistant_file_icon {
+        background-color: $danger;
+    }
+
+    .o_erp_assistant_file_label {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.3;
+    }
+
+    .o_erp_assistant_file_name {
+        overflow: hidden;
+        font-weight: 500;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_erp_assistant_file_type {
+        color: $o-gray-600;
+        font-size: 0.85em;
+    }
+
+    .o_erp_assistant_drop {
+        position: absolute;
+        inset: 0.75rem;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        border: 2px dashed $o-gray-400;
+        border-radius: 1.25rem;
+        background-color: rgba($o-view-background-color, 0.92);
+        font-size: 1.1rem;
+        pointer-events: none;
+
+        .fa {
+            font-size: 2rem;
+        }
+    }
+
+    .o_erp_assistant_send {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 2.25rem;
+        height: 2.25rem;
+        border: 0;
+        border-radius: 50%;
+        background-color: $o-main-text-color;
+        color: $o-view-background-color;
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+    }
+
+    .o_erp_assistant_suggestions {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .o_erp_assistant_suggestion {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border: 0;
+        border-bottom: 1px solid $border-color;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        &:hover:not(:disabled) {
+            border-radius: 0.75rem;
+            background-color: $o-gray-100;
+        }
+
+        &:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .fa {
+            width: 1.25rem;
+            color: $text-muted;
+            text-align: center;
+        }
+    }
+
+    .o_erp_assistant_connect {
+        display: flex;
+        justify-content: center;
+    }
+
+    .o_erp_assistant_connect_button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.85rem 2.25rem;
+        border-radius: 999px;
+        font-size: 1.15rem;
+        font-weight: 600;
+        box-shadow: 0 6px 20px rgba($primary, 0.35);
+        animation: o_erp_assistant_glow 2.4s ease-in-out infinite;
+
+        &:hover,
+        &:focus-visible {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 26px rgba($primary, 0.5);
+        }
+
+        .fa {
+            font-size: 1.3rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    .o_erp_assistant_connect_notice {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.75rem 1.25rem;
+        border: 1px solid rgba($warning, 0.5);
+        border-radius: 0.75rem;
+        background-color: rgba($warning, 0.12);
+    }
+
+    .o_erp_assistant_footer .o_erp_assistant_connect {
+        margin-bottom: 0.75rem;
+    }
+
+    .o_erp_assistant_thread {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .o_erp_assistant_column {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 1rem;
+    }
+
+    .o_erp_assistant_message {
+        display: flex;
+        max-width: 100%;
+        line-height: 1.6;
+
+        .o_erp_assistant_content {
+            min-width: 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+
+            a {
+                text-decoration: underline;
+            }
+        }
+    }
+
+    .o_erp_assistant_message_user {
+        align-self: flex-end;
+        max-width: 75%;
+        padding: 0.6rem 1rem;
+        border-radius: 1.25rem;
+        background-color: $o-gray-200;
+    }
+
+    .o_erp_assistant_message_assistant {
+        align-self: flex-start;
+    }
+
+    .o_erp_assistant_message_error {
+        align-items: baseline;
+        padding: 0.75rem 1rem;
+        border: 1px solid rgba($warning, 0.5);
+        border-radius: 0.75rem;
+        background-color: rgba($warning, 0.12);
+    }
+
+    .o_erp_assistant_markdown {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+
+        > :last-child,
+        li > :last-child {
+            margin-bottom: 0;
+        }
+
+        p {
+            margin-bottom: 0.75rem;
+            white-space: pre-wrap;
+        }
+
+        a {
+            text-decoration: underline;
+            text-underline-offset: 0.15em;
+        }
+
+        strong {
+            font-weight: 600;
+        }
+
+        ul,
+        ol {
+            margin-bottom: 0.75rem;
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.25rem;
+
+            > p,
+            > ul,
+            > ol {
+                margin-bottom: 0.25rem;
+            }
+
+            &::marker {
+                color: $text-muted;
+            }
+        }
+
+        code {
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.35rem;
+            background-color: $o-gray-200;
+            color: inherit;
+            font-size: 0.9em;
+        }
+
+        pre {
+            margin-bottom: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid $border-color;
+            border-radius: 0.75rem;
+            background-color: $o-gray-100;
+            color: inherit;
+            line-height: 1.5;
+
+            code {
+                padding: 0;
+                background: transparent;
+                overflow-wrap: normal;
+            }
+        }
+    }
+
+    .o_erp_assistant_markdown_table {
+        width: fit-content;
+        max-width: 100%;
+        margin-bottom: 0.75rem;
+        border: 1px solid $border-color;
+        border-radius: 0.75rem;
+        overflow-x: auto;
+        overflow-wrap: normal;
+
+        table {
+            line-height: 1.4;
+        }
+
+        th,
+        td {
+            max-width: 22rem;
+            padding: 0.5rem 1rem;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: $o-gray-100;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            border-top: 1px solid $border-color;
+        }
+
+        // Keeps the new tab icon next to its link.
+        .o_erp_assistant_link {
+            white-space: nowrap;
+        }
+
+        .text-end {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+    }
+
+    .o_erp_assistant_plan,
+    .o_erp_assistant_action {
+        align-self: stretch;
+        padding: 1rem 1.25rem;
+        border: 1px solid $border-color;
+        border-radius: 0.75rem;
+        background-color: $o-view-background-color;
+    }
+
+    .o_erp_assistant_action_pending {
+        border-color: rgba($o-brand-primary, 0.5);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .o_erp_assistant_form_answers dd {
+        white-space: pre-wrap;
+    }
+
+    .o_erp_assistant_action_cancelled,
+    .o_erp_assistant_action_expired,
+    .o_erp_assistant_action_undone {
+        .o_erp_assistant_action_title,
+        .o_erp_assistant_action_preview {
+            opacity: 0.6;
+        }
+    }
+
+    .o_erp_assistant_plan_header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .o_erp_assistant_plan_title {
+        min-width: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .o_erp_assistant_plan_count {
+        flex: 0 0 auto;
+        color: $text-muted;
+        font-size: 0.85em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_erp_assistant_plan_bar {
+        height: 0.25rem;
+        margin: 0.6rem 0 0.75rem;
+        border-radius: 1rem;
+        background-color: $o-gray-200;
+        overflow: hidden;
+
+        span {
+            display: block;
+            height: 100%;
+            border-radius: 1rem;
+            background-color: $success;
+            transition: width 0.4s ease;
+        }
+    }
+
+    .o_erp_assistant_plan_steps {
+        margin: 0 -0.5rem;
+        padding: 0;
+        list-style: none;
+    }
+
+    .o_erp_assistant_step {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.4rem 0.5rem;
+        border-radius: 0.6rem;
+        line-height: 1.5rem;
+    }
+
+    .o_erp_assistant_step_icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 1.5rem;
+        height: 1.5rem;
+        border: 1.5px solid $o-gray-400;
+        border-radius: 50%;
+        color: $o-gray-600;
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_erp_assistant_step_title {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .o_erp_assistant_step_state {
+        flex: 0 0 auto;
+        color: $text-muted;
+        font-size: 0.85em;
+    }
+
+    .o_erp_assistant_step_done .o_erp_assistant_step_icon {
+        border-color: $success;
+        background-color: $success;
+        color: color-contrast($success);
+    }
+
+    .o_erp_assistant_step_waiting {
+        background-color: rgba($primary, 0.08);
+
+        .o_erp_assistant_step_icon {
+            border-color: $primary;
+            background-color: $primary;
+            color: color-contrast($primary);
+        }
+
+        .o_erp_assistant_step_title {
+            font-weight: 600;
+        }
+
+        .o_erp_assistant_step_state {
+            color: $primary;
+            font-weight: 500;
+        }
+    }
+
+    .o_erp_assistant_step_failed {
+        .o_erp_assistant_step_icon {
+            border-color: $danger;
+            background-color: $danger;
+            color: color-contrast($danger);
+        }
+
+        .o_erp_assistant_step_state {
+            color: $danger;
+        }
+    }
+
+    .o_erp_assistant_step_cancelled,
+    .o_erp_assistant_step_undone {
+        .o_erp_assistant_step_title {
+            color: $text-muted;
+            text-decoration: line-through;
+        }
+    }
+
+    .o_erp_assistant_risk {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        margin-top: 0.85rem;
+        font-size: 0.9em;
+    }
+
+    .o_erp_assistant_risk_commit {
+        color: $o-gray-700;
+    }
+
+    .o_erp_assistant_risk_external {
+        padding: 0.6rem 0.85rem;
+        border: 1px solid rgba($warning, 0.5);
+        border-radius: 0.6rem;
+        background-color: rgba($warning, 0.12);
+        font-weight: 500;
+
+        .fa {
+            color: darken($warning, 10%);
+        }
+    }
+
+    .o_erp_assistant_paused {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1rem;
+        padding: 0.85rem 1.25rem;
+        border: 1px solid rgba($warning, 0.5);
+        border-radius: 1rem;
+        background-color: rgba($warning, 0.12);
+
+        .fa {
+            color: darken($warning, 10%);
+            font-size: 1.5rem;
+        }
+    }
+
+    .o_erp_assistant_paused_text {
+        flex: 1 1 14rem;
+    }
+
+    .o_erp_assistant_footer .o_erp_assistant_paused {
+        margin-bottom: 0.75rem;
+    }
+
+    .o_erp_assistant_apps {
+        align-self: stretch;
+        border: 1px solid $border-color;
+        border-radius: 0.75rem;
+        background-color: $o-view-background-color;
+    }
+
+    .o_erp_assistant_app {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+
+        & + & {
+            border-top: 1px solid $border-color;
+        }
+    }
+
+    .o_erp_assistant_app_icon {
+        flex: 0 0 2.75rem;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 0.6rem;
+    }
+
+    .o_erp_assistant_app_text {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 1.4;
+    }
+
+    .o_erp_assistant_app_name {
+        font-weight: 600;
+    }
+
+    .o_erp_assistant_app_summary,
+    .o_erp_assistant_app_state {
+        font-size: 0.9em;
+    }
+
+    .o_erp_assistant_app_summary {
+        color: $o-gray-600;
+    }
+
+    .o_erp_assistant_app_state {
+        margin-top: 0.15rem;
+    }
+
+    .o_erp_assistant_access_pending {
+        border-color: rgba($o-brand-primary, 0.5);
+    }
+
+    .o_erp_assistant_access_buttons {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 0.5rem;
+    }
+
+    .o_erp_assistant_app_open {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .o_erp_assistant_action_title {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .o_erp_assistant_action_preview {
+        margin: 0.75rem 0 0;
+        font-size: 0.9em;
+
+        > div {
+            display: grid;
+            grid-template-columns: 35% 1fr;
+            gap: 0 1rem;
+            padding: 0.25rem 0;
+            border-top: 1px solid $border-color;
+        }
+
+        dt {
+            font-weight: normal;
+            color: $text-muted;
+        }
+
+        dd {
+            min-width: 0;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .o_erp_assistant_preview_recipient dd {
+            font-weight: 600;
+        }
+
+        // A longer text gets the full width, its label above it.
+        .o_erp_assistant_preview_text {
+            display: block;
+
+            dd {
+                margin: 0.15rem 0 0.5rem;
+                padding: 0.65rem 0.9rem;
+                border-radius: 0.6rem;
+                background-color: $o-gray-100;
+                line-height: 1.5;
+                white-space: pre-wrap;
+            }
+        }
+    }
+
+    .o_erp_assistant_action_buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .o_erp_assistant_action_outcome {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-top: 0.85rem;
+        overflow-wrap: anywhere;
+    }
+
+    .o_erp_assistant_action_outcome_text {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .o_erp_assistant_undo {
+        flex: 0 0 auto;
+    }
+
+    .o_erp_assistant_link {
+        white-space: normal;
+    }
+
+    .o_erp_assistant_link_new_tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        // Taller than the text, but it must not push the line apart.
+        margin: -0.25rem 0 -0.25rem 0.1rem;
+        border-radius: 0.35rem;
+        vertical-align: middle;
+        font-size: 0.75rem;
+        color: $o-gray-600;
+        text-decoration: none !important;
+
+        &:hover,
+        &:focus-visible {
+            color: $o-gray-900;
+            background-color: $o-gray-200;
+        }
+    }
+
+    .o_erp_assistant_live {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .o_erp_assistant_tool_status {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 0.25rem;
+        padding: 0.2rem 0.65rem;
+        border-radius: 1rem;
+        font-size: 0.85rem;
+        color: $o-gray-700;
+        background-color: $o-gray-100;
+    }
+
+    .o_erp_assistant_stopped {
+        color: $text-muted;
+        font-size: 0.9em;
+    }
+
+    .o_erp_assistant_typing {
+        display: flex;
+        gap: 0.3rem;
+        padding: 0.6rem 0;
+
+        span {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background-color: $text-muted;
+            animation: o_erp_assistant_typing 1.2s infinite ease-in-out;
+
+            &:nth-child(2) {
+                animation-delay: 0.15s;
+            }
+
+            &:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+        }
+    }
+
+    .o_erp_assistant_footer {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 0.5rem 1.5rem 1.25rem;
+    }
+
+    @include media-breakpoint-down(md) {
+        .o_erp_assistant_sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: $zindex-offcanvas;
+            width: 300px;
+            max-width: 85vw;
+            visibility: hidden;
+            transform: translateX(-100%);
+            transition: transform 0.2s ease, visibility 0.2s;
+        }
+
+        .o_erp_assistant_sidebar_open {
+            visibility: visible;
+            transform: none;
+            // Visible from the first frame, so it can take the focus.
+            transition: transform 0.2s ease;
+            box-shadow: 0 0 2rem rgba(0, 0, 0, 0.2);
+        }
+
+        .o_erp_assistant_backdrop {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: $zindex-offcanvas-backdrop;
+            background-color: rgba(0, 0, 0, 0.35);
+        }
+
+        .o_erp_assistant_topbar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.5rem;
+            border-bottom: 1px solid $border-color;
+        }
+
+        .o_erp_assistant_topbar_title {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            font-weight: 500;
+            text-align: center;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .o_erp_assistant_column {
+            padding: 1.25rem 1rem 0.75rem;
+        }
+
+        .o_erp_assistant_footer {
+            padding: 0.5rem 0.75rem 0.75rem;
+        }
+
+        .o_erp_assistant_empty {
+            padding: 1.5rem 1rem;
+        }
+
+        .o_erp_assistant_message_user {
+            max-width: 88%;
+        }
+
+        .o_erp_assistant_markdown_table {
+            th,
+            td {
+                padding: 0.45rem 0.6rem;
+            }
+        }
+
+        .o_erp_assistant_app {
+            flex-wrap: wrap;
+
+            .o_erp_assistant_app_text {
+                flex-basis: 10rem;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .o_erp_assistant_sidebar,
+        .o_erp_assistant_plan_bar span {
+            transition: none;
+        }
+
+        .o_erp_assistant_running,
+        .o_erp_assistant_typing span {
+            animation: none;
+        }
+    }
+}
+
+@keyframes o_erp_assistant_pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
+}
+
+@keyframes o_erp_assistant_typing {
+    0%, 80%, 100% {
+        opacity: 0.25;
+        transform: translateY(0);
+    }
+    40% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes o_erp_assistant_glow {
+    0%, 100% {
+        box-shadow: 0 6px 20px rgba($primary, 0.35), 0 0 0 0 rgba($primary, 0.35);
+    }
+    50% {
+        box-shadow: 0 6px 20px rgba($primary, 0.35), 0 0 0 10px rgba($primary, 0);
+    }
+}
+
+.o_erp_assistant_user_dropdown {
+    min-width: 15rem;
+    padding: 0.35rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12);
+
+    .dropdown-item {
+        border-radius: 0.5rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .o_erp_assistant_menu_hint {
+        font-size: 0.8rem;
+        color: $text-muted;
+        white-space: normal;
+    }
+}

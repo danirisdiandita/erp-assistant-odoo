@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.erp_assistant</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="ERP Assistant" string="ERP Assistant" name="erp_assistant">
+                    <block title="ERP Assistant" name="erp_assistant_block">
+                        <setting string="AI provider, access and apps"
+                                 help="Choose the AI provider, who can chat with it and which apps it may read or draft in.">
+                            <button name="%(erp_assistant.settings_page_action)d" type="action"
+                                    string="Open ERP Assistant settings" icon="oi-arrow-right" class="btn-link"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

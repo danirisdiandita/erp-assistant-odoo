@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="erp_assistant.Markdown">
+        <div class="o_erp_assistant_markdown">
+            <t t-call="erp_assistant.Markdown.Blocks"><t t-set="blocks" t-value="content"/></t>
+        </div>
+    </t>
+
+    <t t-name="erp_assistant.Markdown.Blocks">
+        <t t-foreach="blocks" t-as="block" t-key="block_index + block.type">
+            <p t-if="block.type === 'paragraph'">
+                <t t-call="erp_assistant.Markdown.Inline"><t t-set="nodes" t-value="block.content"/></t>
+            </p>
+            <pre t-elif="block.type === 'code'" tabindex="0"><code t-esc="block.value"/></pre>
+            <div t-elif="block.type === 'table'" class="o_erp_assistant_markdown_table" tabindex="0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th t-foreach="block.header" t-as="cell" t-key="cell_index" scope="col"
+                                t-attf-class="text-{{ block.align[cell_index] }}">
+                                <t t-call="erp_assistant.Markdown.Inline"><t t-set="nodes" t-value="cell"/></t>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="block.rows" t-as="row" t-key="row_index">
+                            <td t-foreach="row" t-as="cell" t-key="cell_index"
+                                t-attf-class="text-{{ block.align[cell_index] }}">
+                                <t t-call="erp_assistant.Markdown.Inline"><t t-set="nodes" t-value="cell"/></t>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ol t-elif="block.ordered" t-att-start="block.start">
+                <t t-call="erp_assistant.Markdown.Items"/>
+            </ol>
+            <ul t-else="">
+                <t t-call="erp_assistant.Markdown.Items"/>
+            </ul>
+        </t>
+    </t>
+
+    <t t-name="erp_assistant.Markdown.Items">
+        <li t-foreach="block.items" t-as="item" t-key="item_index">
+            <t t-call="erp_assistant.Markdown.Blocks"><t t-set="blocks" t-value="item"/></t>
+        </li>
+    </t>
+
+    <t t-name="erp_assistant.Markdown.Inline">
+        <t t-foreach="nodes" t-as="node" t-key="node_index + node.type">
+            <t t-if="node.type === 'text'" t-esc="node.value"/>
+            <code t-elif="node.type === 'code'" t-esc="node.value"/>
+            <t t-elif="node.type === 'link'" t-call="erp_assistant.ChatAction.Link">
+                <t t-set="href" t-value="node.href"/>
+                <t t-set="label" t-value="node.value"/>
+            </t>
+            <strong t-elif="node.type === 'strong'">
+                <t t-call="erp_assistant.Markdown.Inline"><t t-set="nodes" t-value="node.content"/></t>
+            </strong>
+            <em t-else="">
+                <t t-call="erp_assistant.Markdown.Inline"><t t-set="nodes" t-value="node.content"/></t>
+            </em>
+        </t>
+    </t>
+</templates>

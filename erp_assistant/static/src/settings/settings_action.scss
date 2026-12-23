@@ -1,0 +1,227 @@
+.o_erp_assistant_settings {
+    // The web client lays every .o_action out as a column with a more specific selector.
+    flex-direction: row !important;
+    background-color: $o-view-background-color;
+    color: $o-main-text-color;
+
+    .o_erp_assistant_settings_sidebar {
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 260px;
+        padding: 0.75rem 0.5rem;
+        background-color: $o-gray-100;
+        border-right: 1px solid $border-color;
+    }
+
+    .o_erp_assistant_settings_brand {
+        padding: 1rem 0.75rem 0.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .o_erp_assistant_settings_row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 0;
+        border-radius: 0.6rem;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+
+        &:hover {
+            background-color: $o-gray-200;
+        }
+
+        &.active {
+            background-color: $o-gray-300;
+            font-weight: 500;
+        }
+    }
+
+    .o_erp_assistant_settings_back {
+        color: $o-gray-700;
+    }
+
+    .o_erp_assistant_settings_dirty {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background-color: $warning;
+    }
+
+    .o_erp_assistant_settings_main {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-y: auto;
+    }
+
+    .o_erp_assistant_settings_page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 1.5rem 1.5rem 3rem;
+    }
+
+    .o_erp_assistant_settings_header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        background-color: $o-view-background-color;
+        border-bottom: 1px solid $o-gray-200;
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+    }
+
+    .o_erp_assistant_settings_section {
+        padding: 1.5rem 0;
+        border-bottom: 1px solid $o-gray-200;
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        h2 {
+            margin-bottom: 0.25rem;
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+    }
+
+    .o_erp_assistant_levels {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.4rem 1.25rem;
+        margin-bottom: 1rem;
+        padding: 0.85rem 1.25rem;
+        border-radius: 0.75rem;
+        background-color: $o-gray-100;
+
+        dt {
+            font-weight: 600;
+        }
+
+        dd {
+            margin: 0;
+        }
+    }
+
+    .o_erp_assistant_levels_note {
+        margin-bottom: 1.25rem;
+        color: $text-muted;
+    }
+
+    .o_erp_assistant_app_row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+    }
+
+    .o_erp_assistant_app_row_name {
+        flex: 1 1 8rem;
+    }
+
+    .o_erp_assistant_figures {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .o_erp_assistant_figure {
+        padding: 0.85rem 1.1rem;
+        border: 1px solid $border-color;
+        border-radius: 0.75rem;
+    }
+
+    .o_erp_assistant_figure_label {
+        color: $text-muted;
+        font-size: 0.9em;
+    }
+
+    .o_erp_assistant_figure_value {
+        font-size: 1.6rem;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .o_erp_assistant_usage_table {
+        margin-bottom: 0;
+
+        .text-end {
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .o_erp_assistant_numbers {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+        gap: 1rem 1.5rem;
+    }
+
+    .o_erp_assistant_setting_line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+    }
+
+    .o_erp_assistant_switch {
+        flex: 0 0 auto;
+        margin: 0;
+        font-size: 1.35rem;
+    }
+
+    .o_erp_assistant_paused_note {
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid rgba($warning, 0.5);
+        border-radius: 0.75rem;
+        background-color: rgba($warning, 0.12);
+    }
+
+    @include media-breakpoint-down(md) {
+        flex-direction: column !important;
+
+        .o_erp_assistant_settings_sidebar {
+            flex: 0 0 auto;
+            padding: 0.5rem;
+            border-right: 0;
+            border-bottom: 1px solid $border-color;
+
+            nav {
+                flex-direction: row !important;
+                overflow-x: auto;
+            }
+        }
+
+        .o_erp_assistant_settings_brand {
+            display: none;
+        }
+
+        .o_erp_assistant_settings_row {
+            flex: 0 0 auto;
+            width: auto;
+            white-space: nowrap;
+        }
+
+        .o_erp_assistant_settings_page {
+            padding: 0.5rem 1rem 2rem;
+        }
+
+        .o_erp_assistant_settings_header h1 {
+            font-size: 1.25rem;
+        }
+    }
+}
