@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Each user sees only their own chats. -->
+    <record id="rule_conversation_own" model="ir.rule">
+        <field name="name">ERP Assistant: own conversations</field>
+        <field name="model_id" ref="model_erp_assistant_conversation"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_message_own" model="ir.rule">
+        <field name="name">ERP Assistant: own messages</field>
+        <field name="model_id" ref="model_erp_assistant_message"/>
+        <field name="domain_force">[('conversation_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_action_own" model="ir.rule">
+        <field name="name">ERP Assistant: own proposed changes</field>
+        <field name="model_id" ref="model_erp_assistant_action"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_plan_own" model="ir.rule">
+        <field name="name">ERP Assistant: own plans</field>
+        <field name="model_id" ref="model_erp_assistant_plan"/>
+        <field name="domain_force">[('conversation_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_form_own" model="ir.rule">
+        <field name="name">ERP Assistant: own forms</field>
+        <field name="model_id" ref="model_erp_assistant_form"/>
+        <field name="domain_force">[('conversation_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <record id="rule_run_own" model="ir.rule">
+        <field name="name">ERP Assistant: own runs</field>
+        <field name="model_id" ref="model_erp_assistant_run"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+    <!-- The proposed changes are the audit log: administrators read everyone's. -->
+    <record id="rule_action_audit" model="ir.rule">
+        <field name="name">ERP Assistant: administrators read all changes</field>
+        <field name="model_id" ref="model_erp_assistant_action"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

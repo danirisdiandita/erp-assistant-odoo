@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="erp_assistant.AskForm">
+        <Dialog title="props.form.title" size="'lg'" contentClass="'o_erp_assistant_form'">
+            <div t-ref="body">
+                <t t-foreach="props.form.questions" t-as="question" t-key="question.key">
+                    <t t-set="answer" t-value="answers[question.key]"/>
+                    <t t-set="name" t-value="'o_erp_assistant_form_' + props.form.id + '_' + question_index"/>
+                    <fieldset class="o_erp_assistant_question" t-att-aria-describedby="question.help ? name + '_help' : false">
+                        <legend>
+                            <t t-esc="question.label"/>
+                            <span t-if="!question.required" class="o_erp_assistant_optional">Optional</span>
+                        </legend>
+                        <div t-if="question.help" t-att-id="name + '_help'" class="o_erp_assistant_question_help" t-esc="question.help"/>
+                        <div t-if="question.options.length" class="o_erp_assistant_options">
+                            <label t-foreach="question.options" t-as="option" t-key="option_index" class="o_erp_assistant_option"
+                                   t-att-class="{ o_erp_assistant_picked: answer.selected.includes(option_index) }">
+                                <input class="form-check-input" t-att-type="question.type === 'choice' ? 'radio' : 'checkbox'"
+                                       t-att-name="name" t-att-checked="answer.selected.includes(option_index)"
+                                       t-on-change="() => this.pick(question, option_index)"/>
+                                <span class="o_erp_assistant_option_text">
+                                    <t t-esc="option.label"/>
+                                    <span t-if="option.hint" class="o_erp_assistant_option_hint" t-esc="option.hint"/>
+                                </span>
+                            </label>
+                            <label t-if="question.allow_other" class="o_erp_assistant_option"
+                                   t-att-class="{ o_erp_assistant_picked: answer.other }">
+                                <input class="form-check-input" t-att-type="question.type === 'choice' ? 'radio' : 'checkbox'"
+                                       t-att-name="name" t-att-checked="answer.other" t-on-change="() => this.pickOther(question)"/>
+                                <span class="o_erp_assistant_option_text">Something else</span>
+                            </label>
+                        </div>
+                        <textarea t-if="question.type === 'long_text'" class="form-control" rows="3" t-model="answer.text"
+                                  t-att-aria-label="question.label"/>
+                        <input t-elif="answer.other" type="text" class="form-control" t-model="answer.text"
+                               t-att-aria-label="question.label"/>
+                        <div t-if="isMissing(question)" class="o_erp_assistant_missing" role="alert">
+                            <i class="fa fa-exclamation-circle me-1" aria-hidden="true"/>Answer this to continue.
+                        </div>
+                    </fieldset>
+                </t>
+            </div>
+            <t t-set-slot="footer">
+                <div t-if="allow" class="o_erp_assistant_form_access">
+                    <i class="fa fa-unlock-alt" aria-hidden="true"/>
+                    <span><t t-esc="allowText"/> You still approve every change, and you can turn this off in Settings.</span>
+                </div>
+                <button type="button" class="btn btn-primary" t-att-disabled="state.sending" t-on-click="submit">
+                    <i t-if="state.sending" class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>
+                    <t t-if="allow">Allow and continue</t>
+                    <t t-else="">Continue</t>
+                </button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()">Not now</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

@@ -1,0 +1,128 @@
+<section class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 text-center">
+            <h1 style="color:#4a2a55;font-weight:700;">ERP Assistant</h1>
+            <h4 class="text-muted mt-2">An AI chat assistant that works inside Odoo, with your approval on every change</h4>
+            <p class="lead mt-4">
+                Ask in plain language: find what customers owe, draft an invoice, confirm a quotation,
+                plan a follow-up. The assistant looks things up with your own access rights, prepares
+                the change, and shows it as a card. Nothing is written until you click approve.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="container py-3">
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="p-3 h-100" style="border:1px solid #e5dcea;border-radius:10px;">
+                <h5 style="color:#4a2a55;">Every change is approved</h5>
+                <p class="mb-0">Creates, edits, confirmations, emails and deletes are cards with a full
+                preview. You approve or cancel each one, and most can be undone from the card.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="p-3 h-100" style="border:1px solid #e5dcea;border-radius:10px;">
+                <h5 style="color:#4a2a55;">Your rights, your apps</h5>
+                <p class="mb-0">It acts as the person chatting, never above their access. Admins choose
+                per app what it may do: off, read, drafts or act.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="p-3 h-100" style="border:1px solid #e5dcea;border-radius:10px;">
+                <h5 style="color:#4a2a55;">Bring your own AI</h5>
+                <p class="mb-0">Claude (Anthropic), OpenAI or OpenRouter, with your own API key. A
+                mockup mode lets you try the screens without any key.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-4">
+    <h3 class="text-center mb-3" style="color:#4a2a55;">Ask, and get answers from your data</h3>
+    <p class="text-center text-muted">Search, count and group any record the assistant may read.</p>
+    <img src="screenshot_read.png" class="img-fluid d-block mx-auto" style="border:1px solid #ddd;border-radius:8px;" alt="Answering a question with a table"/>
+</section>
+
+<section class="container py-4">
+    <h3 class="text-center mb-3" style="color:#4a2a55;">One form for everything a job needs</h3>
+    <p class="text-center text-muted">Instead of a back and forth, the assistant asks every open question at once, prefilled from your request.</p>
+    <img src="screenshot_form.png" class="img-fluid d-block mx-auto" style="border:1px solid #ddd;border-radius:8px;" alt="Invoice form with prefilled answers"/>
+</section>
+
+<section class="container py-4">
+    <h3 class="text-center mb-3" style="color:#4a2a55;">Approve, then undo if you change your mind</h3>
+    <p class="text-center text-muted">The card shows exactly what will be written. After approval it links to the record and offers Undo.</p>
+    <img src="screenshot_card.png" class="img-fluid d-block mx-auto" style="border:1px solid #ddd;border-radius:8px;" alt="Approved draft invoice card"/>
+</section>
+
+<section class="container py-4">
+    <h3 class="text-center mb-3" style="color:#4a2a55;">Multi-step work as a plan</h3>
+    <p class="text-center text-muted">Longer jobs show a checklist. Each step is still approved on its own.</p>
+    <img src="screenshot_plan.png" class="img-fluid d-block mx-auto" style="border:1px solid #ddd;border-radius:8px;" alt="Plan with a confirmation card"/>
+</section>
+
+<section class="container py-4">
+    <h3 class="text-center mb-3" style="color:#4a2a55;">You decide what it may touch</h3>
+    <p class="text-center text-muted">One settings page for the AI provider, who may use it, app access, usage limits and a pause switch.</p>
+    <img src="screenshot_access.png" class="img-fluid d-block mx-auto" style="border:1px solid #ddd;border-radius:8px;" alt="App access settings"/>
+</section>
+
+<section class="container py-4">
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <h3 style="color:#4a2a55;">What it can do</h3>
+            <p>The core module adds the chat and generic tools for any app you allow. Install the
+            skill modules for business actions; each installs itself when its app is present.</p>
+            <ul>
+                <li><b>Invoicing</b>: draft, post, send, register payments, credit notes</li>
+                <li><b>Sales</b>: confirm, invoice, send and cancel orders</li>
+                <li><b>Purchase</b>: confirm, email, bill and cancel orders</li>
+                <li><b>Inventory</b>: stock levels, reserve, validate and cancel transfers</li>
+                <li><b>CRM</b>: win, lose, move and convert leads</li>
+                <li><b>Messages</b>: notes, emails, activities and meetings on any record</li>
+            </ul>
+            <p>Also: file attachments (images, PDF, text), streaming replies that continue in the
+            background, chat export to Markdown, an audit log of every change, and token limits per
+            user per day and per company per month.</p>
+        </div>
+        <div class="col-md-6 mb-4">
+            <h3 style="color:#4a2a55;">Setup</h3>
+            <ol>
+                <li>Install the Python packages on the Odoo server:
+                    <code>pip install "anthropic&gt;=1,&lt;2" "openai&gt;=1,&lt;3"</code>
+                    (Odoo.sh installs them from <code>requirements.txt</code>).</li>
+                <li>Install <b>ERP Assistant</b> from Apps.</li>
+                <li>Open <b>ERP Assistant</b>, then <b>Settings</b> in the profile menu. Pick a
+                    provider, paste your API key, and choose which apps it may use.</li>
+            </ol>
+            <h5 class="mt-3">Server settings</h5>
+            <p>Replies run in the background when the browser leaves. Set
+            <code>max_cron_threads</code> to at least 1, and <code>limit_time_real</code> and
+            <code>limit_time_real_cron</code> to at least twice your slowest model call.</p>
+        </div>
+    </div>
+</section>
+
+<section class="container py-4">
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <h3 style="color:#4a2a55;">Privacy</h3>
+            <p>Chat messages, attached files and the record data the assistant reads are sent to the
+            AI provider you choose, under your own account with them. API keys stay on the server and
+            are never sent to the browser or the model. Admins choose which apps the assistant may see,
+            and which people may use it.</p>
+        </div>
+        <div class="col-md-6 mb-4">
+            <h3 style="color:#4a2a55;">Requirements</h3>
+            <ul>
+                <li>Odoo Community or Enterprise, on-premise or Odoo.sh.
+                    Odoo Online does not allow third-party modules.</li>
+                <li>An API key from Anthropic, OpenAI or OpenRouter, billed by them directly.
+                    The mockup provider works without one.</li>
+            </ul>
+            <p>Free and open source under LGPL-3.
+            Questions and bug reports: <a href="https://github.com/danirisdiandita/erp-assistant-odoo/issues">GitHub issues</a>.</p>
+        </div>
+    </div>
+</section>
