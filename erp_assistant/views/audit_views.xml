@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="audit_log_view_tree" model="ir.ui.view">
+        <field name="name">erp.assistant.action.view.tree.audit</field>
+        <field name="model">erp.assistant.action</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0" default_order="id desc"
+                  decoration-muted="state in ('cancelled', 'expired', 'undone')">
+                <field name="create_date" string="Proposed on"/>
+                <field name="user_id" widget="many2one_avatar"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="summary"/>
+                <field name="operation"/>
+                <field name="record_name" string="Record"/>
+                <field name="risk" widget="badge" decoration-info="risk == 'draft'"
+                       decoration-warning="risk == 'commit'" decoration-danger="risk == 'external'"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-warning="state == 'pending'" decoration-danger="state == 'failed'"/>
+                <field name="decided_at" string="Decided on" optional="show"/>
+            </tree>
+        </field>
+    </record>
+    <record id="audit_log_view_form" model="ir.ui.view">
+        <field name="name">erp.assistant.action.view.form.audit</field>
+        <field name="model">erp.assistant.action</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0" duplicate="0">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,done"/>
+                </header>
+                <sheet>
+                    <field name="has_record" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_record" type="object" string="Open record"
+                                class="oe_stat_button" icon="fa-external-link" invisible="not has_record"/>
+                    </div>
+                    <div class="oe_title">
+                        <h2><field name="summary"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_id" widget="many2one_avatar"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="create_date" string="Proposed on"/>
+                            <field name="decided_at" string="Decided on"/>
+                            <field name="ai_model" invisible="not ai_model"/>
+                        </group>
+                        <group>
+                            <field name="operation"/>
+                            <field name="action_name" string="Business action" invisible="not action_name"/>
+                            <field name="risk"/>
+                            <field name="record_name" string="Record"/>
+                            <field name="model" string="Record type"/>
+                            <field name="undo_of_id" string="Undoes" invisible="not undo_of_id"/>
+                        </group>
+                    </group>
+                    <separator string="What the user was shown"/>
+                    <field name="preview_html" nolabel="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="not error">
+                        <field name="error"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="audit_log_view_search" model="ir.ui.view">
+        <field name="name">erp.assistant.action.view.search.audit</field>
+        <field name="model">erp.assistant.action</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="summary"/>
+                <field name="user_id"/>
+                <field name="model" string="Record type"/>
+                <filter name="state_pending" string="Waiting for approval" domain="[('state', '=', 'pending')]"/>
+                <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="state_undone" string="Undone" domain="[('state', '=', 'undone')]"/>
+                <filter name="state_failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="state_not_done" string="Cancelled or expired"
+                        domain="[('state', 'in', ('cancelled', 'expired'))]"/>
+                <separator/>
+                <filter name="risk_draft" string="Easily undone" domain="[('risk', '=', 'draft')]"/>
+                <filter name="risk_commit" string="Commits the business" domain="[('risk', '=', 'commit')]"/>
+                <filter name="risk_external" string="Leaves Odoo or can't be undone"
+                        domain="[('risk', '=', 'external')]"/>
+                <separator/>
+                <filter name="create_date" string="Proposed on" date="create_date"/>
+                <filter name="decided_at" string="Decided on" date="decided_at"/>
+                <group string="Group By">
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_model" string="Record type" context="{'group_by': 'model'}"/>
+                    <filter name="group_operation" string="Operation" context="{'group_by': 'operation'}"/>
+                    <filter name="group_risk" string="Risk" context="{'group_by': 'risk'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Proposed on" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="audit_log_action" model="ir.actions.act_window">
+        <field name="name">Audit log</field>
+        <field name="res_model">erp.assistant.action</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="audit_log_view_search"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('audit_log_view_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('audit_log_view_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No changes yet</p>
+            <p>Every change the assistant proposes is listed here, with what the user was shown and what they decided.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="erp_assistant_menu_root" name="ERP Assistant" action="conversation_action_chat" sequence="10"
+              web_icon="erp_assistant,static/description/icon.png"/>
+    <menuitem id="erp_assistant_menu_chat" name="Chat"
+              parent="erp_assistant_menu_root" action="conversation_action_chat" sequence="10"/>
+    <menuitem id="erp_assistant_menu_config" name="Configuration"
+              parent="erp_assistant_menu_root" sequence="90" groups="base.group_system"/>
+    <menuitem id="erp_assistant_menu_settings" name="Settings"
+              parent="erp_assistant_menu_config" action="settings_page_action" sequence="10"/>
+    <menuitem id="erp_assistant_menu_usage" name="Usage"
+              parent="erp_assistant_menu_config" action="usage_action" sequence="20"/>
+    <menuitem id="erp_assistant_menu_audit_log" name="Audit log"
+              parent="erp_assistant_menu_config" action="audit_log_action" sequence="30"/>
+</odoo>

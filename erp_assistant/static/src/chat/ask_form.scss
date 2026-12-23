@@ -1,0 +1,95 @@
+.o_erp_assistant_form {
+    .o_erp_assistant_question {
+        margin-bottom: 1.5rem;
+
+        legend {
+            float: none;
+            margin-bottom: 0.4rem;
+            font-size: 1em;
+            font-weight: 600;
+        }
+    }
+
+    .o_erp_assistant_optional {
+        margin-left: 0.4rem;
+        font-size: 0.85em;
+        font-weight: normal;
+        color: $text-muted;
+    }
+
+    .o_erp_assistant_question_help {
+        margin: -0.2rem 0 0.5rem;
+        font-size: 0.9em;
+        color: $text-muted;
+    }
+
+    .o_erp_assistant_options {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+        gap: 0.5rem;
+
+        & + .form-control {
+            margin-top: 0.5rem;
+        }
+    }
+
+    .o_erp_assistant_option {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        padding: 0.55rem 0.8rem;
+        border: 1px solid $border-color;
+        border-radius: 0.6rem;
+        cursor: pointer;
+
+        &:hover {
+            background-color: $o-gray-100;
+        }
+
+        &:focus-within {
+            outline: 2px solid rgba($o-brand-primary, 0.4);
+        }
+
+        .form-check-input {
+            flex: 0 0 auto;
+            margin-top: 0.2rem;
+        }
+    }
+
+    .o_erp_assistant_picked {
+        border-color: $o-brand-primary;
+        background-color: rgba($o-brand-primary, 0.06);
+    }
+
+    .o_erp_assistant_option_text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .o_erp_assistant_option_hint {
+        display: block;
+        font-size: 0.85em;
+        color: $text-muted;
+    }
+
+    .form-control {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid $border-color;
+        border-radius: 0.6rem;
+    }
+
+    .o_erp_assistant_missing {
+        margin-top: 0.4rem;
+        color: $danger;
+    }
+
+    .o_erp_assistant_form_access {
+        display: flex;
+        flex: 1 0 100%;
+        align-items: baseline;
+        gap: 0.6rem;
+        padding: 0.7rem 0.9rem;
+        border-radius: 0.6rem;
+        background-color: rgba($o-brand-primary, 0.08);
+    }
+}

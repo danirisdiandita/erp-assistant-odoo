@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="conversation_action_chat" model="ir.actions.client">
+        <field name="name">ERP Assistant</field>
+        <field name="tag">erp_assistant.chat</field>
+    </record>
+</odoo>

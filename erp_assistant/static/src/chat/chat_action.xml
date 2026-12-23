@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="erp_assistant.ChatAction">
+        <div class="o_action o_erp_assistant_chat">
+            <div t-if="state.sidebarOpen" class="o_erp_assistant_backdrop" t-on-click="() => state.sidebarOpen = false"/>
+            <aside id="o_erp_assistant_sidebar" class="o_erp_assistant_sidebar" t-att-class="{ o_erp_assistant_sidebar_open: state.sidebarOpen }"
+                   aria-label="Chats" t-on-keydown="onSidebarKeydown">
+                <div class="o_erp_assistant_brand">
+                    <img src="/erp_assistant/static/description/icon.png" alt="" class="o_erp_assistant_logo"/>
+                    <span>ERP Assistant</span>
+                </div>
+                <button type="button" class="o_erp_assistant_row o_erp_assistant_new" t-ref="newChat"
+                        t-att-disabled="isLocked" t-on-click="newChat">
+                    <i class="fa fa-pencil-square-o" aria-hidden="true"/>
+                    <span>New chat</span>
+                </button>
+                <div class="o_erp_assistant_section">Chats</div>
+                <nav class="o_erp_assistant_sessions">
+                    <div t-foreach="state.sessions" t-as="session" t-key="session.id"
+                         class="o_erp_assistant_row o_erp_assistant_session"
+                         t-att-class="{ active: session.id === state.chat.id }">
+                        <button type="button" class="o_erp_assistant_session_name" t-att-title="session.name"
+                                t-att-aria-current="session.id === state.chat.id ? 'true' : false"
+                                t-on-click="() => this.openSession(session.id)" t-esc="session.name"/>
+                        <span t-if="session.running" class="o_erp_assistant_running" role="img"
+                              title="Working on a reply" aria-label="Working on a reply"/>
+                        <button t-if="!session.running" type="button" class="o_erp_assistant_session_button" title="Export chat"
+                                t-attf-aria-label="Export chat {{ session.name }}"
+                                t-on-click="() => this.exportSession(session)">
+                            <i class="fa fa-download" aria-hidden="true"/>
+                        </button>
+                        <button t-if="!session.running" type="button" title="Delete chat"
+                                class="o_erp_assistant_session_button o_erp_assistant_delete"
+                                t-attf-aria-label="Delete chat {{ session.name }}"
+                                t-on-click="() => this.deleteSession(session)">
+                            <i class="fa fa-trash-o" aria-hidden="true"/>
+                        </button>
+                    </div>
+                    <div t-if="state.hasMoreSessions" t-ref="sessionsEnd" class="o_erp_assistant_sessions_more"
+                         aria-label="Loading more chats">
+                        <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/>
+                    </div>
+                </nav>
+                <Dropdown position="'top-start'" class="'o_erp_assistant_user_menu'"
+                          togglerClass="'o_erp_assistant_row o_erp_assistant_user'"
+                          menuClass="'o_erp_assistant_user_dropdown'" title="user.name">
+                    <t t-set-slot="toggler">
+                        <span class="o_erp_assistant_avatar" t-esc="userInitials"/>
+                        <span class="o_erp_assistant_user_name" t-esc="user.name"/>
+                        <i class="fa fa-ellipsis-h ms-auto text-muted" aria-hidden="true"/>
+                    </t>
+                    <DropdownItem t-if="state.connection.can_configure" onSelected="() => this.openSettings()">
+                        <i class="fa fa-cog me-2" aria-hidden="true"/>Settings
+                        <div class="o_erp_assistant_menu_hint">
+                            <t t-if="state.connection.connected">Provider: <t t-esc="state.connection.provider_label"/></t>
+                            <t t-else="">AI provider, access and apps</t>
+                        </div>
+                    </DropdownItem>
+                    <div t-else="" class="dropdown-item-text text-muted o_erp_assistant_menu_hint">
+                        AI settings are managed by your administrator.
+                    </div>
+                </Dropdown>
+            </aside>
+
+            <main class="o_erp_assistant_main" t-on-dragover="onDragOver" t-on-dragleave="onDragLeave" t-on-drop="onDrop">
+                <header class="o_erp_assistant_topbar">
+                    <button type="button" class="o_erp_assistant_icon_button" title="Chats" aria-label="Chats" t-ref="sidebarToggle"
+                            aria-controls="o_erp_assistant_sidebar" t-att-aria-expanded="state.sidebarOpen ? 'true' : 'false'"
+                            t-on-click="() => state.sidebarOpen = true">
+                        <i class="fa fa-bars" aria-hidden="true"/>
+                    </button>
+                    <span class="o_erp_assistant_topbar_title" t-esc="chatName"/>
+                    <button type="button" class="o_erp_assistant_icon_button" title="New chat" aria-label="New chat"
+                            t-att-disabled="isLocked" t-on-click="newChat">
+                        <i class="fa fa-pencil-square-o" aria-hidden="true"/>
+                    </button>
+                </header>
+                <div t-if="state.dragging" class="o_erp_assistant_drop">
+                    <i class="fa fa-paperclip" aria-hidden="true"/>
+                    <span>Drop files to add them to your message</span>
+                </div>
+                <div t-if="!showThread" class="o_erp_assistant_empty">
+                    <h1 class="o_erp_assistant_heading">What do you want me to do?</h1>
+                    <t t-call="erp_assistant.ChatAction.Connect"/>
+                    <t t-call="erp_assistant.ChatAction.Composer"/>
+                    <div class="o_erp_assistant_suggestions">
+                        <button t-foreach="suggestions" t-as="suggestion" t-key="suggestion_index"
+                                type="button" class="o_erp_assistant_suggestion"
+                                t-att-disabled="!canCompose"
+                                t-on-click="() => this.send(suggestion.text)">
+                            <i t-attf-class="fa {{ suggestion.icon }}" aria-hidden="true"/>
+                            <span t-esc="suggestion.text"/>
+                        </button>
+                    </div>
+                </div>
+                <t t-else="">
+                    <div class="o_erp_assistant_thread" t-ref="thread">
+                        <div class="o_erp_assistant_column">
+                            <t t-foreach="state.chat.messages" t-as="message" t-key="message.id">
+                                <t t-if="message.role === 'action'">
+                                    <t t-call="erp_assistant.ChatAction.Action">
+                                        <t t-set="action" t-value="message.action"/>
+                                    </t>
+                                </t>
+                                <t t-elif="message.role === 'plan'" t-call="erp_assistant.ChatAction.Plan">
+                                    <t t-set="plan" t-value="message.plan"/>
+                                </t>
+                                <t t-elif="message.role === 'apps'" t-call="erp_assistant.ChatAction.Apps">
+                                    <t t-set="card" t-value="message"/>
+                                </t>
+                                <t t-elif="message.role === 'form'" t-call="erp_assistant.ChatAction.Form">
+                                    <t t-set="form" t-value="message.form"/>
+                                </t>
+                                <t t-elif="message.role === 'access'" t-call="erp_assistant.ChatAction.Access">
+                                    <t t-set="card" t-value="message"/>
+                                </t>
+                                <t t-else="">
+                                    <div t-if="message.files?.length" class="o_erp_assistant_files o_erp_assistant_sent_files">
+                                        <t t-foreach="message.files" t-as="file" t-key="file_index"
+                                           t-call="erp_assistant.ChatAction.File">
+                                            <t t-set="view" t-value="fileView(file)"/>
+                                        </t>
+                                    </div>
+                                    <div t-if="message.content" t-attf-class="o_erp_assistant_message o_erp_assistant_message_{{ message.role }}">
+                                        <i t-if="message.role === 'error'" class="fa fa-exclamation-triangle me-2" aria-hidden="true"/>
+                                        <Markdown t-if="message.role === 'assistant'" text="message.content"/>
+                                        <div t-else="" class="o_erp_assistant_content">
+                                            <t t-call="erp_assistant.ChatAction.Text">
+                                                <t t-set="content" t-value="message.content"/>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </t>
+                            </t>
+                            <div t-if="isBusy" class="o_erp_assistant_message o_erp_assistant_message_assistant o_erp_assistant_live">
+                                <Markdown t-if="state.chat.live.text" text="state.chat.live.text" streaming="true"/>
+                                <div t-if="state.chat.live.stopping" class="o_erp_assistant_tool_status" role="status">
+                                    <i class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>Stopping
+                                </div>
+                                <div t-elif="state.chat.live.tool" class="o_erp_assistant_tool_status" role="status">
+                                    <i class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>
+                                    <span t-esc="toolLabel(state.chat.live.tool)"/>
+                                </div>
+                                <div t-elif="!state.chat.live.text" class="o_erp_assistant_typing" role="status"
+                                     aria-label="ERP Assistant is working">
+                                    <span/><span/><span/>
+                                </div>
+                            </div>
+                            <div t-elif="isStopped" class="o_erp_assistant_stopped">
+                                <i class="fa fa-stop-circle-o me-2" aria-hidden="true"/>You stopped this reply.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="o_erp_assistant_footer">
+                        <t t-call="erp_assistant.ChatAction.Connect"/>
+                        <t t-call="erp_assistant.ChatAction.Composer"/>
+                    </div>
+                </t>
+            </main>
+        </div>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Text">
+        <t t-foreach="toSegments(content)" t-as="segment" t-key="segment_index">
+            <span t-if="segment.type === 'text'" t-esc="segment.value"/>
+            <t t-else="" t-call="erp_assistant.ChatAction.Link">
+                <t t-set="href" t-value="segment.href"/>
+                <t t-set="label" t-value="segment.value"/>
+            </t>
+        </t>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.File">
+        <a t-attf-class="o_erp_assistant_file o_erp_assistant_file_{{ view.kind }}" t-att-href="view.href"
+           target="_blank" rel="noopener noreferrer" t-att-title="view.name">
+            <img t-if="view.kind === 'image'" t-att-src="view.src" t-att-alt="view.name"/>
+            <t t-else="">
+                <span class="o_erp_assistant_file_icon">
+                    <i t-attf-class="fa {{ view.kind === 'pdf' ? 'fa-file-pdf-o' : 'fa-file-text-o' }}" aria-hidden="true"/>
+                </span>
+                <span class="o_erp_assistant_file_label">
+                    <span class="o_erp_assistant_file_name" t-esc="view.name"/>
+                    <span t-if="view.kind === 'pdf'" class="o_erp_assistant_file_type">PDF</span>
+                    <span t-else="" class="o_erp_assistant_file_type">Text</span>
+                </span>
+            </t>
+        </a>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Apps">
+        <div class="o_erp_assistant_apps">
+            <div t-foreach="card.apps" t-as="app" t-key="app.module" class="o_erp_assistant_app">
+                <img t-att-src="app.icon" alt="" class="o_erp_assistant_app_icon"/>
+                <div class="o_erp_assistant_app_text">
+                    <div class="o_erp_assistant_app_name" t-esc="app.name"/>
+                    <div t-if="app.summary" class="o_erp_assistant_app_summary" t-esc="app.summary"/>
+                    <div t-if="app.installed" class="o_erp_assistant_app_state text-success">
+                        <i class="fa fa-check-circle me-1" aria-hidden="true"/>Installed
+                    </div>
+                    <div t-elif="card.can_install" class="o_erp_assistant_app_state text-muted">
+                        <i class="fa fa-download me-1" aria-hidden="true"/>Not installed. Open it in Apps and click Install.
+                    </div>
+                    <div t-else="" class="o_erp_assistant_app_state text-muted">
+                        <i class="fa fa-lock me-1" aria-hidden="true"/>Not installed. Ask an administrator to install it.
+                    </div>
+                </div>
+                <a t-if="app.installed" t-att-href="app.url" class="btn btn-primary o_erp_assistant_app_open">Open app</a>
+                <a t-else="" t-att-href="app.url" class="btn btn-secondary o_erp_assistant_app_open">Open in Apps</a>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Access">
+        <t t-set="allowed" t-value="isAccessAllowed(card)"/>
+        <div class="o_erp_assistant_apps o_erp_assistant_access" t-att-class="{ o_erp_assistant_access_pending: !allowed }">
+            <div class="o_erp_assistant_app">
+                <img t-if="card.icon" t-att-src="card.icon" alt="" class="o_erp_assistant_app_icon"/>
+                <div class="o_erp_assistant_app_text">
+                    <div class="o_erp_assistant_app_name">Let ERP Assistant use <t t-esc="card.name"/>?</div>
+                    <div t-if="card.reason" class="o_erp_assistant_app_summary" t-esc="card.reason"/>
+                    <div t-if="allowed" class="o_erp_assistant_app_state text-success">
+                        <i class="fa fa-check-circle me-1" aria-hidden="true"/><t t-esc="accessLevel(card.level).allowed"/>
+                    </div>
+                    <div t-elif="card.can_change" class="o_erp_assistant_app_state text-muted">
+                        <t t-esc="accessLevel(card.requested).hint"/> You can change this later in Settings.
+                    </div>
+                    <div t-else="" class="o_erp_assistant_app_state text-muted">
+                        <i class="fa fa-lock me-1" aria-hidden="true"/>Ask an administrator to allow
+                        <t t-esc="card.name"/> in ERP Assistant settings, App access.
+                    </div>
+                </div>
+                <div class="o_erp_assistant_access_buttons">
+                    <t t-if="!allowed and card.can_change">
+                        <t t-set="lower" t-value="lowerLevel(card)"/>
+                        <button t-if="lower" type="button" class="btn btn-secondary"
+                                t-att-disabled="state.allowing or isBusy"
+                                t-on-click="() => this.allowApp(card, lower)" t-esc="accessLevel(lower).only"/>
+                        <button type="button" class="btn btn-primary" t-att-disabled="state.allowing or isBusy"
+                                t-on-click="() => this.allowApp(card, card.requested)">
+                            <i t-if="state.allowing === card.id" class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>
+                            <t t-esc="accessLevel(card.requested).allow"/>
+                        </button>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Form">
+        <section t-attf-class="o_erp_assistant_action o_erp_assistant_action_{{ form.state }}" t-att-aria-label="form.title">
+            <div class="o_erp_assistant_action_title" t-esc="form.title"/>
+            <t t-if="form.state === 'pending'">
+                <div class="text-muted">Answer a few questions and the assistant does the rest. You can also type your answer below.</div>
+                <div class="o_erp_assistant_action_buttons">
+                    <button type="button" class="btn btn-primary" t-att-disabled="!canCompose"
+                            t-on-click="() => this.openForm(form)">Open form</button>
+                </div>
+            </t>
+            <dl t-elif="form.state === 'answered'" class="o_erp_assistant_action_preview o_erp_assistant_form_answers">
+                <div t-foreach="form.rows" t-as="row" t-key="row_index">
+                    <dt t-esc="row.label"/>
+                    <dd t-if="row.value" t-esc="row.value"/>
+                    <dd t-else="" class="text-muted">Left empty</dd>
+                </div>
+            </dl>
+            <div t-else="" class="o_erp_assistant_action_outcome text-muted">
+                <i class="fa fa-comment-o" aria-hidden="true"/>Skipped, you went on in the chat
+            </div>
+        </section>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Link">
+        <span class="o_erp_assistant_link">
+            <a t-att-href="href" t-esc="label"/>
+            <a t-att-href="href" target="_blank" rel="noopener noreferrer" class="o_erp_assistant_link_new_tab"
+               data-tooltip="Open in a new tab" aria-label="Open in a new tab">
+                <i class="fa fa-external-link" aria-hidden="true"/>
+            </a>
+        </span>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Plan">
+        <t t-set="progress" t-value="planProgress(plan)"/>
+        <section class="o_erp_assistant_plan" t-att-aria-label="plan.title">
+            <header class="o_erp_assistant_plan_header">
+                <span class="o_erp_assistant_plan_title" t-esc="plan.title"/>
+                <span class="o_erp_assistant_plan_count" t-esc="progress.label"/>
+            </header>
+            <div class="o_erp_assistant_plan_bar" aria-hidden="true">
+                <span t-attf-style="width: {{ progress.percent }}%"/>
+            </div>
+            <ol class="o_erp_assistant_plan_steps">
+                <li t-foreach="plan.steps" t-as="step" t-key="step_index"
+                    t-attf-class="o_erp_assistant_step o_erp_assistant_step_{{ step.state }}"
+                    t-att-aria-current="step.state === 'waiting' ? 'step' : false">
+                    <t t-set="look" t-value="planStates[step.state]"/>
+                    <span class="o_erp_assistant_step_icon" role="img" t-att-aria-label="look.label">
+                        <i t-if="look.icon" t-attf-class="fa {{ look.icon }}" aria-hidden="true"/>
+                        <t t-else="" t-esc="step_index + 1"/>
+                    </span>
+                    <span class="o_erp_assistant_step_title">
+                        <t t-if="step.state === 'done' and step.url" t-call="erp_assistant.ChatAction.Link">
+                            <t t-set="href" t-value="step.url"/>
+                            <t t-set="label" t-value="step.title"/>
+                        </t>
+                        <t t-else="" t-esc="step.title"/>
+                    </span>
+                    <span t-if="look.showLabel" class="o_erp_assistant_step_state" t-esc="look.label" aria-hidden="true"/>
+                </li>
+            </ol>
+        </section>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Action">
+        <section t-attf-class="o_erp_assistant_action o_erp_assistant_action_{{ action.state }}" t-att-aria-label="action.summary">
+            <div class="o_erp_assistant_action_title" t-esc="action.summary"/>
+            <dl t-if="action.preview.length" class="o_erp_assistant_action_preview">
+                <div t-foreach="previewRows(action.preview)" t-as="row" t-key="row_index"
+                     t-attf-class="o_erp_assistant_preview_{{ row.kind }}">
+                    <dt t-esc="row.label"/>
+                    <dd t-esc="row.value"/>
+                </div>
+            </dl>
+            <t t-if="action.state === 'pending'">
+                <t t-set="notice" t-value="riskNotice(action)"/>
+                <div t-if="notice" t-attf-class="o_erp_assistant_risk o_erp_assistant_risk_{{ notice.level }}">
+                    <i t-attf-class="fa {{ notice.level === 'external' ? 'fa-exclamation-triangle' : 'fa-info-circle' }}" aria-hidden="true"/>
+                    <span t-esc="notice.text"/>
+                </div>
+                <div class="o_erp_assistant_action_buttons">
+                    <button type="button" t-attf-class="btn {{ action.operation === 'delete' ? 'btn-danger' : 'btn-primary' }}"
+                            t-att-disabled="state.deciding or isBusy or isPaused"
+                            t-on-click="() => this.decide(action, true)">
+                        <i t-if="isDeciding(action, 'approve')" class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>
+                        <t t-esc="action.approve_label"/>
+                    </button>
+                    <button type="button" class="btn btn-secondary" t-att-disabled="state.deciding or isBusy"
+                            t-on-click="() => this.decide(action, false)">
+                        <i t-if="isDeciding(action, 'cancel')" class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>
+                        <t t-esc="action.cancel_label"/>
+                    </button>
+                </div>
+            </t>
+            <div t-elif="action.state === 'done'" class="o_erp_assistant_action_outcome">
+                <i class="fa fa-check-circle text-success" aria-hidden="true"/>
+                <span class="o_erp_assistant_action_outcome_text">
+                    <span class="text-success me-1" t-esc="doneLabel(action)"/>
+                    <t t-if="action.result.url" t-call="erp_assistant.ChatAction.Link">
+                        <t t-set="href" t-value="action.result.url"/>
+                        <t t-set="label" t-value="action.result.display_name"/>
+                    </t>
+                    <t t-else="" t-esc="action.result.display_name"/>
+                </span>
+                <button t-if="action.can_undo" type="button" class="btn btn-sm btn-light o_erp_assistant_undo"
+                        t-att-disabled="state.deciding or isBusy or isPaused" t-on-click="() => this.undo(action)">
+                    <i t-attf-class="fa me-1 {{ isDeciding(action, 'undo') ? 'fa-circle-o-notch fa-spin' : 'fa-undo' }}" aria-hidden="true"/>Undo
+                </button>
+            </div>
+            <div t-elif="action.state === 'undone'" class="o_erp_assistant_action_outcome text-muted">
+                <i class="fa fa-undo" aria-hidden="true"/>
+                <span class="o_erp_assistant_action_outcome_text">Undone. The change was reversed in Odoo.</span>
+            </div>
+            <div t-elif="action.state === 'cancelled'" class="o_erp_assistant_action_outcome text-muted">
+                <i class="fa fa-ban" aria-hidden="true"/>Cancelled
+            </div>
+            <div t-elif="action.state === 'expired'" class="o_erp_assistant_action_outcome text-muted">
+                <i class="fa fa-clock-o" aria-hidden="true"/>Expired, ask again
+            </div>
+            <div t-elif="action.state === 'failed'" class="o_erp_assistant_action_outcome text-danger">
+                <i class="fa fa-exclamation-circle" aria-hidden="true"/>
+                <span class="o_erp_assistant_action_outcome_text" t-esc="action.error"/>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Connect">
+        <div t-if="isLocked" class="o_erp_assistant_connect">
+            <button t-if="state.connection.can_configure" type="button"
+                    class="btn btn-primary o_erp_assistant_connect_button" t-on-click="() => this.openSettings()">
+                <i class="fa fa-plug" aria-hidden="true"/>
+                <span t-if="state.connection.connected">Open AI settings</span>
+                <span t-else="">Connect AI</span>
+            </button>
+            <div t-else="" class="o_erp_assistant_connect_notice">
+                <i t-attf-class="fa {{ state.connection.connected ? 'fa-lock' : 'fa-plug' }}" aria-hidden="true"/>
+                <span t-if="state.connection.connected">You don't have access to the AI assistant. Ask your administrator.</span>
+                <span t-else="">An administrator needs to connect an AI provider.</span>
+            </div>
+        </div>
+        <div t-elif="isPaused" class="o_erp_assistant_paused" role="status">
+            <i class="fa fa-pause-circle" aria-hidden="true"/>
+            <div class="o_erp_assistant_paused_text">
+                <strong>The assistant is paused</strong>
+                <div t-if="state.connection.can_configure">It doesn't reply or change anything until you resume it. Your chats stay readable.</div>
+                <div t-else="">An administrator paused it. It doesn't reply or change anything for now. Your chats stay readable.</div>
+            </div>
+            <button t-if="state.connection.can_configure" type="button" class="btn btn-secondary"
+                    t-on-click="() => this.openSettings('safety')">Open settings</button>
+        </div>
+    </t>
+
+    <t t-name="erp_assistant.ChatAction.Composer">
+        <form class="o_erp_assistant_composer" t-att-class="{ o_erp_assistant_locked: isLocked or isPaused }"
+              t-on-submit.prevent="() => this.send()">
+            <div t-if="state.chat.files.length" class="o_erp_assistant_files o_erp_assistant_pending_files">
+                <div t-foreach="state.chat.files" t-as="pending" t-key="pending.key" class="o_erp_assistant_pending_file">
+                    <t t-call="erp_assistant.ChatAction.File">
+                        <t t-set="view" t-value="pending"/>
+                    </t>
+                    <button type="button" class="o_erp_assistant_file_remove" t-att-disabled="isBusy"
+                            t-att-title="'Remove ' + pending.name" t-att-aria-label="'Remove ' + pending.name"
+                            t-on-click="() => this.removeFile(pending)">
+                        <i class="fa fa-times" aria-hidden="true"/>
+                    </button>
+                </div>
+            </div>
+            <div class="o_erp_assistant_composer_row">
+                <button type="button" class="o_erp_assistant_attach" title="Attach files" aria-label="Attach files"
+                        t-att-disabled="!canCompose" t-on-click="openFilePicker">
+                    <i class="fa fa-paperclip" aria-hidden="true"/>
+                </button>
+                <input type="file" multiple="multiple" class="d-none" t-ref="fileInput" t-att-accept="fileAccept"
+                       t-on-change="onFilesPicked"/>
+                <textarea t-ref="composer" rows="1" t-att-placeholder="composerPlaceholder"
+                          t-att-disabled="isLocked or isPaused" t-model="state.chat.draft" t-on-keydown="onComposerKeydown"
+                          t-on-paste="onComposerPaste"/>
+                <button t-if="isBusy" type="button" class="o_erp_assistant_send" title="Stop" aria-label="Stop"
+                        t-att-disabled="!state.chat.id or state.chat.live.stopping" t-on-click="stop">
+                    <i class="fa fa-stop" aria-hidden="true"/>
+                </button>
+                <button t-else="" type="submit" class="o_erp_assistant_send" title="Send" aria-label="Send"
+                        t-att-disabled="!canSend">
+                    <i class="fa fa-arrow-up" aria-hidden="true"/>
+                </button>
+            </div>
+        </form>
+    </t>
+</templates>

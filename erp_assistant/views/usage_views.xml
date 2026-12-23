@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="usage_view_tree" model="ir.ui.view">
+        <field name="name">erp.assistant.usage.view.tree</field>
+        <field name="model">erp.assistant.usage</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="user_id" widget="many2one_avatar"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="chat_id" optional="hide"/>
+                <field name="provider"/>
+                <field name="model"/>
+                <field name="input_tokens" sum="Input" optional="show"/>
+                <field name="output_tokens" sum="Output" optional="show"/>
+                <field name="cache_read_tokens" sum="Cache read" optional="show"/>
+                <field name="cache_write_tokens" sum="Cache write" optional="show"/>
+                <field name="tokens" sum="Counted tokens"/>
+            </tree>
+        </field>
+    </record>
+    <record id="usage_view_pivot" model="ir.ui.view">
+        <field name="name">erp.assistant.usage.view.pivot</field>
+        <field name="model">erp.assistant.usage</field>
+        <field name="arch" type="xml">
+            <pivot string="Usage">
+                <field name="user_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="tokens" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="usage_view_graph" model="ir.ui.view">
+        <field name="name">erp.assistant.usage.view.graph</field>
+        <field name="model">erp.assistant.usage</field>
+        <field name="arch" type="xml">
+            <graph string="Usage" type="bar">
+                <field name="date" interval="day"/>
+                <field name="tokens" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="usage_view_search" model="ir.ui.view">
+        <field name="name">erp.assistant.usage.view.search</field>
+        <field name="model">erp.assistant.usage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="model"/>
+                <field name="provider"/>
+                <field name="chat_id"/>
+                <filter name="date" string="Date" date="date" default_period="this_month"/>
+                <group string="Group By">
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_model" string="Model" context="{'group_by': 'model'}"/>
+                    <filter name="group_provider" string="Provider" context="{'group_by': 'provider'}"/>
+                    <filter name="group_chat" string="Chat" context="{'group_by': 'chat_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="usage_action" model="ir.actions.act_window">
+        <field name="name">Usage</field>
+        <field name="res_model">erp.assistant.usage</field>
+        <field name="view_mode">graph,pivot,tree</field>
+        <field name="context">{'search_default_date': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No AI usage yet</p>
+            <p>Every call to the AI model is listed here with the tokens it used. Mockup replies use none.</p>
+        </field>
+    </record>
+</odoo>
